@@ -300,7 +300,7 @@ def realizeNTF_ct(ntf, form='FB', tdac=(0, 1), ordering=None, bp=None,
         Bc2 = np.hstack((Bc, np.zeros((order, n_extra))))
         Cc = x[:order].reshape((1, -1))
         if n_extra > 0:
-            Dc2 = np.hstack((np.array([[0]]), x[order:].T))
+            Dc2 = np.hstack((np.array([[0]]), np.atleast_2d(x[order:].T)))
         else:
             Dc2 = x[order:].T
 

@@ -656,10 +656,10 @@ def _is_num_den(arg):
 def _is_A_B_C_D(arg):
     """Can the argument be safely assumed to be an (A, B, C, D) tuple?"""
     return isinstance(arg, collections.abc.Iterable) and len(arg) == 4 and \
-        (isinstance(arg[0], collections.abc.Iterable) or np.is_scalar(arg[0])) and \
-        (isinstance(arg[1], collections.abc.Iterable) or np.is_scalar(arg[1])) and \
-        (isinstance(arg[2], collections.abc.Iterable) or np.is_scalar(arg[2])) and \
-        (isinstance(arg[3], collections.abc.Iterable) or np.is_scalar(arg[3]))
+        (isinstance(arg[0], collections.abc.Iterable) or np.isscalar(arg[0])) and \
+        (isinstance(arg[1], collections.abc.Iterable) or np.isscalar(arg[1])) and \
+        (isinstance(arg[2], collections.abc.Iterable) or np.isscalar(arg[2])) and \
+        (isinstance(arg[3], collections.abc.Iterable) or np.isscalar(arg[3]))
 
 
 def mround(x):
