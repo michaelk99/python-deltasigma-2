@@ -154,7 +154,7 @@ def calculateTF(ABCD, k=1.):
 
     # WARN DELAY FREE LOOPS
     if np.diag(D2).any():
-        warn("Delay free loop detected! D2 diag: %s", str(np.diag(D2)))
+        warn("Delay free loop detected! D2 diag: %s" % str(np.diag(D2)))
 
     # Find the noise transfer function by forming the closed-loop
     # system (sys_cl) in state-space form.
