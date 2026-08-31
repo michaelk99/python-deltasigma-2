@@ -152,7 +152,7 @@ def mapCtoD(sys_c, t=(0, 1), f0=0.):
     D1 = D[:, ~di]
     n = A.shape[0]
     t2 = np.ceil(t[di, 1]).astype(np.int_)
-    esn = (t2 == t[di, 1]) and (D[0, di] != 0).T # extra states needed?
+    esn = np.logical_and(t2 == t[di, 1], (D[0, di] != 0).T) # extra states needed?
     npp = n + np.max(t2 - 1 + 1*esn)
 
     # Augment A to npp x npp, B to np x 1, C to 1 x np.
