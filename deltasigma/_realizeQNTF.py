@@ -179,7 +179,6 @@ def realizeQNTF(ntf, form='FB', rot=False, bn=0.):
             F[:, i] = np.squeeze(np.dot(np.linalg.inv(zSet[i]*I - A), B))
         L1 = L1.reshape((-1, 1))
         C = np.linalg.lstsq(F.T, L1, rcond=None)[0].T
-        C = C[:, ::-1]
         if rot == True:
             ABCD = np.vstack((np.hstack((A, B)),
                               np.hstack((C, np.zeros((1, 1))))))
