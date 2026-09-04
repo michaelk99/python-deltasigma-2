@@ -340,4 +340,30 @@ class TestRealizeNTF(unittest.TestCase):
                                                 ABCD.real, atol=1e-3, rtol=1e-3))
         return
 
-
+    def test_realizeQNTF_pff_realizes_the_requested_ntf(self):
+        """Test function for realizeQNTF(), PFF form, behavioural"""
+        # The PFF branch reversed the C row, which realizeQNTF.m does not do.
+        # The zeros came out right and the POLES moved, so the return value
+        # was a stable, plausible ABCD for a different modulator.
+        #
+        # The stored references above cannot see it: PFF has a reference only
+        # at order 2, f0 = 0, which is a real lowpass where the reversal is
+        # harmless. So this check is behavioural instead of a value
+        # comparison. Realize the NTF, close the loop, and compare what you
+        # got against what you asked for. With the reversal the deviation is
+        # 14 to 48 dB across this grid.
+        f = np.linspace(-0.5, 0.5, 2001)
+        z = np.exp(2j * np.pi * f)
+        for order in (3, 4):
+            for f0 in (0.0625, 0.25):
+                ntf = ds.synthesizeQNTF(order, 32, f0, -40, -10)
+                ABCD = np.asarray(ds.realizeQNTF(ntf, 'PFF', False))
+                ntf_r, _ = ds.calculateTF(ABCD)
+                got = np.abs(ds.evalTF(ntf_r, z))
+                want = np.abs(ds.evalTF(ntf, z))
+                m = want > 1e-3
+                dev = np.abs(20 * np.log10(got[m])
+                             - 20 * np.log10(want[m])).max()
+                self.assertTrue(dev < 0.1,
+                                'PFF order %d f0 %.4f: realized NTF is %.3f dB '
+                                'from the requested one' % (order, f0, dev))

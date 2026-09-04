@@ -63,7 +63,7 @@ class TestRealizeNTF_CT(unittest.TestCase):
         self.tdac2_ref5 = np.array([[-1., -1.], [ 0.5, 1.5]])
 
     def test_realizeNTF_ct_1(self):
-        """Test function for realizeNTF_ct() 1/15"""
+        """Test function for realizeNTF_ct() 1/16"""
         ABCDc, tdac2 = ds.realizeNTF_ct(self.ntf, 'FB')
         self.assertTrue(np.allclose(ABCDc, self.ABCDc_ref1, atol=1e-8,
                                     rtol=1e-5))
@@ -71,7 +71,7 @@ class TestRealizeNTF_CT(unittest.TestCase):
                                     rtol=1e-5))
 
     def test_realizeNTF_ct_2(self):
-        """Test function for realizeNTF_ct() 2/15"""
+        """Test function for realizeNTF_ct() 2/16"""
         ABCDc, tdac2 = ds.realizeNTF_ct(self.ntf, 'FB', tdac=[0, 1])
         self.assertTrue(np.allclose(ABCDc, self.ABCDc_ref2, atol=1e-8,
                                     rtol=1e-5))
@@ -79,7 +79,7 @@ class TestRealizeNTF_CT(unittest.TestCase):
                                     rtol=1e-5))
 
     def test_realizeNTF_ct_3(self):
-        """Test function for realizeNTF_ct() 3/15"""
+        """Test function for realizeNTF_ct() 3/16"""
         ABCDc, tdac2 = ds.realizeNTF_ct(self.ntf3, 'FB', self.tdac3)
         self.assertTrue(np.allclose(ABCDc, self.ABCDc_ref3, atol=1e-8,
                                     rtol=1e-4))
@@ -87,7 +87,7 @@ class TestRealizeNTF_CT(unittest.TestCase):
                                     rtol=1e-4))
 
     def test_realizeNTF_ct_4(self):
-        """Test function for realizeNTF_ct() 4/15"""
+        """Test function for realizeNTF_ct() 4/16"""
         ABCDc, tdac2 = ds.realizeNTF_ct(self.ntf, 'FF')
         self.assertTrue(np.allclose(ABCDc, self.ABCDc_ref4, atol=1e-8,
                                     rtol=1e-4))
@@ -95,7 +95,7 @@ class TestRealizeNTF_CT(unittest.TestCase):
                                     rtol=1e-4))
 
     def test_realizeNTF_ct_5(self):
-        """Test function for realizeNTF_ct() 5/15"""
+        """Test function for realizeNTF_ct() 5/16"""
         ABCDc, tdac2 = ds.realizeNTF_ct(self.ntf, 'FF', tdac=[.5, 1.5])
         self.assertTrue(np.allclose(ABCDc, self.ABCDc_ref5, atol=1e-8,
                                     rtol=1e-4))
@@ -104,31 +104,31 @@ class TestRealizeNTF_CT(unittest.TestCase):
 
     #@raises(ValueError)
     def test_realizeNTF_ct_6(self):
-        """Test function for realizeNTF_ct() 6/15"""
+        """Test function for realizeNTF_ct() 6/16"""
         with self.assertRaises(ValueError):
             ABCDc, tdac2 = ds.realizeNTF_ct(self.ntf, 'DUMMY', tdac=[.5, 1.5])
 
     #@raises(ValueError)
     def test_realizeNTF_ct_7(self):
-        """Test function for realizeNTF_ct() 7/15"""
+        """Test function for realizeNTF_ct() 7/16"""
         with self.assertRaises(ValueError):
             ABCDc, tdac2 = ds.realizeNTF_ct(self.ntf, 'FF', tdac=[.5, 1.5, 3.])
 
     #@raises(ValueError)
     def test_realizeNTF_ct_8(self):
-        """Test function for realizeNTF_ct() 8/15"""
+        """Test function for realizeNTF_ct() 8/16"""
         tdac= [[-1, -1], [.5, 1.5], [.5, .8], [0.1, 2.]]
         with self.assertRaises(ValueError):
             ABCDc, tdac2 = ds.realizeNTF_ct(self.ntf3, 'FB', tdac)
 
     #@raises(ValueError)
     def test_realizeNTF_ct_9(self):
-        """Test function for realizeNTF_ct() 9/15"""
+        """Test function for realizeNTF_ct() 9/16"""
         with self.assertRaises(ValueError):
             ABCDc, tdac2 = ds.realizeNTF_ct(self.ntf3, 'FF', self.tdac3)
 
     def test_realizeNTF_ct_10(self):
-        """Test function for realizeNTF_ct() 10/15"""
+        """Test function for realizeNTF_ct() 10/16"""
         ABCDc, tdac2 = ds.realizeNTF_ct(self.ntf, 'FB', method='NTF')
         self.assertTrue(np.allclose(ABCDc, self.ABCDc_ref1, atol=1e-8,
                                     rtol=1e-5))
@@ -136,7 +136,7 @@ class TestRealizeNTF_CT(unittest.TestCase):
                                     rtol=1e-5))
 
     def test_realizeNTF_ct_11(self):
-        """Test function for realizeNTF_ct() 11/15"""
+        """Test function for realizeNTF_ct() 11/16"""
         ABCDc, tdac2 = ds.realizeNTF_ct(self.ntf, 'FB', tdac=[0, 1], method='NTF')
         self.assertTrue(np.allclose(ABCDc, self.ABCDc_ref2, atol=1e-8,
                                     rtol=1e-5))
@@ -144,7 +144,7 @@ class TestRealizeNTF_CT(unittest.TestCase):
                                     rtol=1e-5))
 
     def test_realizeNTF_ct_12(self):
-        """Test function for realizeNTF_ct() 12/15"""
+        """Test function for realizeNTF_ct() 12/16"""
         ABCDc, tdac2 = ds.realizeNTF_ct(self.ntf3, 'FB', self.tdac3, method='NTF')
         self.assertTrue(np.allclose(ABCDc, self.ABCDc_ref3, atol=1e-8,
                                     rtol=1e-4))
@@ -152,7 +152,7 @@ class TestRealizeNTF_CT(unittest.TestCase):
                                     rtol=1e-4))
 
     def test_realizeNTF_ct_13(self):
-        """Test function for realizeNTF_ct() 13/15"""
+        """Test function for realizeNTF_ct() 13/16"""
         ABCDc, tdac2 = ds.realizeNTF_ct(self.ntf, 'FF', method='NTF')
         self.assertTrue(np.allclose(ABCDc, self.ABCDc_ref4, atol=1e-8,
                                     rtol=1e-4))
@@ -160,7 +160,7 @@ class TestRealizeNTF_CT(unittest.TestCase):
                                     rtol=1e-4))
 
     def test_realizeNTF_ct_14(self):
-        """Test function for realizeNTF_ct() 14/15"""
+        """Test function for realizeNTF_ct() 14/16"""
         ABCDc, tdac2 = ds.realizeNTF_ct(self.ntf, 'FF', tdac=[.5, 1.5],
                                         method='NTF')
         self.assertTrue(np.allclose(ABCDc, self.ABCDc_ref5, atol=1e-8,
@@ -170,7 +170,28 @@ class TestRealizeNTF_CT(unittest.TestCase):
 
     #@raises(ValueError)
     def test_realizeNTF_ct_15(self):
-        """Test function for realizeNTF_ct() 15/15"""
+        """Test function for realizeNTF_ct() 15/16"""
         with self.assertRaises(ValueError):
             ABCDc, tdac2 = ds.realizeNTF_ct(self.ntf3, 'FB', method='DUMMY')
 
+    def test_realizeNTF_ct_16(self):
+        """Test function for realizeNTF_ct() 16/16"""
+        # The FF form WITH excess loop delay. Every case above is 'FB', and
+        # 'FF' with a delayed tdac used to raise ValueError from hstacking a
+        # 2-D [[0]] onto a 1-D array when n_extra > 0.
+        #
+        # Reference generated with MATLAB R2024b and the delta sigma toolbox:
+        #   [ABCDc, tdac2] = realizeNTF_ct(synthesizeNTF(4,256,0), 'FF', [0 1]+1)
+        ntf = ds.synthesizeNTF(4, 256, 0)
+        ABCDc, tdac2 = ds.realizeNTF_ct(ntf, 'FF', np.array([0., 1.]) + 1.)
+        ABCDc_ref = np.array([
+            [0., 0., 0., 0., 1.00000000000011, -1., 0.],
+            [1., 0., 0., 0., 0., 0., 0.],
+            [0., 1., 0., 0., 0., 0., 0.],
+            [0., 0., 1., 0., 0., 0., 0.],
+            [0.949522593871531, 0.308027105555057, 0.0616391848072525,
+             0.00614178385615425, 0., 3.978656076083e-15,
+             -0.805526330901194]])
+        tdac2_ref = np.array([[-1., -1.], [1., 2.], [0.5, 1.5]])
+        self.assertTrue(np.allclose(ABCDc, ABCDc_ref, atol=1e-8, rtol=1e-5))
+        self.assertTrue(np.allclose(tdac2, tdac2_ref, atol=1e-8, rtol=1e-5))

@@ -139,3 +139,27 @@ class TestMapCtoD(unittest.TestCase):
         with self.assertRaises(ValueError):
             sys_d, Gp = ds.mapCtoD(ABCDc, tdac, f0=f0)
 
+    def test_mapCtoD_7(self):
+        """Test function for mapCtoD() 7/7"""
+        # TWO DAC timings. Every case above has one, which is what let a
+        # scalar `and` stand in for an elementwise `&`: with one timing the
+        # operands are size-1 arrays and Python is happy to take their truth
+        # value. With two it raised
+        #   ValueError: The truth value of an array with more than one
+        #   element is ambiguous
+        # and two timings are the ordinary case, since excess loop delay adds
+        # the extra direct-feedback DAC.
+        ntf = ds.synthesizeNTF(4, 256, 0)
+        ABCDc, tdac2 = ds.realizeNTF_ct(ntf, 'FB', np.array([0., 1.]) + 1.)
+        self.assertEqual(np.asarray(tdac2).shape[0], 3)   # marker + 2 timings
+        sys_d, Gp = ds.mapCtoD(ds.partitionABCD(np.asarray(ABCDc)), tdac2)
+        # The mapped system must reproduce the NTF it came from.
+        ABCD = np.vstack((np.hstack((sys_d[0], sys_d[1])),
+                          np.hstack((sys_d[2], sys_d[3]))))
+        ntf_d, _ = ds.calculateTF(ABCD)
+        f = np.linspace(0., 0.5, 1001)
+        z = np.exp(2j * np.pi * f)
+        got = np.abs(ds.evalTF(ntf_d, z))
+        want = np.abs(ds.evalTF(ntf, z))
+        m = want > 1e-3
+        self.assertTrue(np.allclose(got[m], want[m], atol=1e-6, rtol=1e-4))

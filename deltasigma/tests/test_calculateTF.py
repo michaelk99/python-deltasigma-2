@@ -14,6 +14,7 @@
 # LICENSE file for the licensing terms.
 
 import unittest
+import warnings
 import numpy as np
 import deltasigma as ds
 from deltasigma._utils import cplxpair
@@ -53,7 +54,7 @@ class TestCalculateTF(unittest.TestCase):
                                            cplxpair(mstf_poles))
 
     def test_calculateTF1(self):
-        """Test function for calculateTF() 1/4"""
+        """Test function for calculateTF() 1/5"""
         # ntf zeros
         self.assertTrue(np.allclose(self.ntf_zeros, self.mntf_zeros, rtol=1e-5,
                         atol=1e-8))
@@ -68,7 +69,7 @@ class TestCalculateTF(unittest.TestCase):
                         atol=1e-8))
 
     def test_calculateTF2(self):
-        """Test function for calculateTF() 2/4"""
+        """Test function for calculateTF() 2/5"""
         # test an easy TF
         ABCD = np.array([[1., 1., -1.],
                         [1., 0., 0.]])
@@ -84,7 +85,7 @@ class TestCalculateTF(unittest.TestCase):
         self.assertTrue(np.allclose(ntf_gain, 1., rtol=1e-5, atol=1e-8))
 
     def test_calculateTF3(self):
-        """Test function for calculateTF() 3/4"""
+        """Test function for calculateTF() 3/5"""
         # test for the default k value
         ABCD = np.array([[1., 1., -1.],
                         [1., 0., 0.]])
@@ -99,7 +100,7 @@ class TestCalculateTF(unittest.TestCase):
         self.assertTrue(np.allclose(ntf_gain, 1., rtol=1e-5, atol=1e-8))
 
     def test_calculateTF4(self):
-        """Test function for calculateTF() 4/4"""
+        """Test function for calculateTF() 4/5"""
         # Easy test for a 2-quantizers system
         # MASH 1-0 cascade
         ABCD = [[1, 1, -1, 0],
@@ -131,3 +132,20 @@ class TestCalculateTF(unittest.TestCase):
         # e2 to V1
         self.assertTrue(np.allclose(ntfs[0, 1][2], 0., rtol=1e-5, atol=1e-8))
 
+    def test_calculateTF5(self):
+        """Test function for calculateTF() 5/5"""
+        # A loop with a direct feedthrough, so the delay-free-loop branch is
+        # reached. That branch called
+        #   warn("Delay free loop detected! D2 diag: %s", str(np.diag(D2)))
+        # where warnings.warn takes the CATEGORY as its second positional
+        # argument, so it raised
+        #   TypeError: category must be a Warning subclass, not 'str'
+        # and replaced a useful diagnostic with an unrelated exception. The
+        # warning was right, it was just unreachable.
+        ABCD = np.array([[1., 1., -1.],
+                         [1., 0., 0.5]])
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            ntf, stf = ds.calculateTF(ABCD)
+        self.assertTrue(any('Delay free loop' in str(w.message)
+                            for w in caught))

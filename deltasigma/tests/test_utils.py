@@ -347,3 +347,17 @@ def test_is_A_B_C_D():
     D = np.ones((2, 2))
     assert _is_A_B_C_D((A, B, C, D))
 
+
+def test_is_A_B_C_D_with_scalar_member():
+    """Test function for _is_A_B_C_D() with a non-iterable member"""
+    # _is_A_B_C_D called np.is_scalar, which has never existed under that
+    # name, so the fallback branch raised AttributeError instead of answering.
+    # It only fires when a member is NOT iterable, because `or` short
+    # circuits on the isinstance test, which is why a tuple of four arrays
+    # never reached it. A scalar D is an ordinary way to write a system.
+    A = np.eye(2)
+    B = np.ones((2, 1))
+    C = np.ones((1, 2))
+    D = 0.0
+    assert _is_A_B_C_D((A, B, C, D))
+    assert not _is_A_B_C_D((A, B, C))
