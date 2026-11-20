@@ -19,23 +19,18 @@
 from __future__ import division
 
 import numpy as np
-from numpy.linalg import lstsq
-
-from ._config import _debug
-from ._dbv import dbv
 
 
 def peakSNR(snr, amp):
-    """Find the SNR peak by fitting the SNR curve.
+    """Find the SNR peak by fitting a straight line to the SNR curve.
 
-    A smooth curve is fitted to the top end of the SNR vs input amplitude
-    data with Legendre's least-squares method.
+    A line of slope 1 (0 dB of SNR per dB of input) is fitted to the SNR
+    curve with the median of ``snr - amp``. Points further than 6 dB from the
+    line are dropped and the fit is repeated until none are. The peak is the
+    largest remaining amplitude and the line's value there. This is
+    ``peakSNR.m`` of the delta sigma toolbox 2020.0.
 
-    The curve fitted to the data is:
-
-    .. math::
-
-        y = ax + \\frac{b}{x - c}
+    Infinite, NaN and below-3 dB SNR values are discarded first.
 
     **Parameters:**
 
@@ -52,45 +47,41 @@ def peakSNR(snr, amp):
     (peak_snr, peak_amp) : tuple
                            The peak SNR value and its corresponding amplitude,
                            expressed in dB.
-    """
 
-    # sanitize inputs
-    snr = np.atleast_1d(np.asarray(snr))
-    amp = np.atleast_1d(np.asarray(amp))
-    # Delete garbage data
-    for check in (np.isinf, np.isnan):
-        i = check(snr)
-        snr = np.delete(snr, np.where(i))
-        amp = np.delete(amp, np.where(i))
+    **Raises:**
+
+    ValueError
+        If the inputs are not vectors, or if no more than 3 valid points
+        remain to fit.
+    """
+    snr = np.atleast_1d(np.asarray(snr, dtype=float))
+    amp = np.atleast_1d(np.asarray(amp, dtype=float))
     for x in (snr, amp):
-        if len(x.shape) > 1 and np.prod(x.shape) != max(x.shape):
-            raise ValueError("snr and amp should be vectors (ndim=1)" +
-                             "snr.shape: %s, amp.shape: %s" % (snr.shape, amp.shape))
-    # All good
-    max_snr = np.max(snr)
-    i = np.flatnonzero(snr > max_snr - 10)
-    min_i = np.min(i)
-    max_i = np.max(i)
-    j = np.flatnonzero(snr[min_i:max_i + 1] < max_snr - 15)
-    if j.size > 0:
-        max_i = min_i + np.min(j) - 2
-        i = np.arange(min_i, max_i + 1)
-    snr = 10.0**(snr[i]/20)
-    amp = 10.0**(amp[i]/20)
-    #n = max(i.shape) # unused variable, REP?
-    c = np.max(amp)*1.05
-    # fit y = ax + b/(x-c) to the data
-    A = np.hstack((amp.reshape(-1, 1), 1.0/(amp.reshape(-1, 1) - c)))
-    ab = np.linalg.lstsq(A, snr.reshape((-1, 1)), rcond=None)[0]
-    peak_amp = c - np.sqrt(ab[1, 0]/ab[0, 0])
-    peak_snr = np.dot(np.array([[peak_amp, 1./(peak_amp-c)]]), ab) #None check mcode
-    peak_snr = dbv(peak_snr)
-    peak_amp = dbv(peak_amp)
-    if _debug:
-        import matplotlib.pyplot as plt
-        pred = np.dot(A, ab)
-        #hold = plt.ishold()
-        #plt.hold(True)
-        plt.plot(dbv(amp), dbv(pred), '-', color='b')
-        #plt.hold(hold)
+        if x.ndim > 1 and np.prod(x.shape) != max(x.shape):
+            raise ValueError("snr and amp should be vectors (ndim=1), " +
+                             "snr.shape: %s, amp.shape: %s"
+                             % (snr.shape, amp.shape))
+    snr = snr.ravel()
+    amp = amp.ravel()
+    # Delete garbage data
+    keep = np.isfinite(snr) & (snr >= 3)
+    snr = snr[keep]
+    amp = amp[keep]
+    order = np.argsort(amp, kind='stable')
+    amp = amp[order]
+    snr = snr[order]
+    if amp.size <= 3:
+        raise ValueError("peakSNR needs more than 3 valid points, got %d"
+                         % amp.size)
+    # Draw a 45-degree median line through the data, drop the points far
+    # from it and redraw, until no point is dropped.
+    while True:
+        m = np.median(snr - amp)
+        far = np.abs(amp - snr + m) > 6
+        snr = snr[~far]
+        amp = amp[~far]
+        if not np.any(far) or amp.size <= 3:
+            break
+    peak_amp = np.max(amp)
+    peak_snr = peak_amp + m
     return peak_snr, peak_amp
