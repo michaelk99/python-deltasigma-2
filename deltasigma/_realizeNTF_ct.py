@@ -287,7 +287,7 @@ def realizeNTF_ct(ntf, form='FB', tdac=(0, 1), ordering=None, bp=None,
                              np.zeros((order, n_extra))))
             if n_extra > 0:
                 Dc2 = np.hstack((np.array([[0]]),
-                                 x[order:].reshape((-1, 1))))
+                                 x[order:].reshape((1, -1))))
             else:
                 Dc2 = x[order:].reshape((-1, 1))
         else:
