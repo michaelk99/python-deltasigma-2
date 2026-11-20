@@ -149,6 +149,23 @@ class TestRealizeQNTF_CT(unittest.TestCase):
         ntf_f0 = k * np.prod(zf - z) / np.prod(zf - p)
         self.assertAlmostEqual(abs(L0 * ntf_f0), 1., places=3)
 
+    def test_quadrature_mapCtoD_ntf(self):
+        """mapCtoD of the realized loop gives back the NTF, as in dsexample2"""
+        # The toolbox's own check of a CT realization: map it to DT and
+        # compare the NTF calculateQTF finds with the one synthesized.
+        z = np.exp(2j * np.pi * np.linspace(-0.5, 0.5, 401))
+        want = ds.evalTF(self.qntf, z)
+        for form in ('FB', 'FF'):
+            for tdac in ([0., 1.], [0.5, 1.5], [1., 2.], [2., 3.]):
+                ABCDc, tdac2 = ds.realizeQNTF_ct(self.qntf, form, tdac)
+                sys_d, Gp = ds.mapCtoD(
+                    ds.partitionABCD(ABCDc, tdac2.shape[0]), tdac2)
+                ABCD = np.vstack((np.hstack((sys_d[0], sys_d[1])),
+                                  np.hstack((sys_d[2], sys_d[3]))))
+                ntf = ds.calculateQTF(ds.mapQtoR(ABCD))[0]
+                err = np.abs(ds.evalTF(ntf, z) - want).max()
+                self.assertLess(err, 1e-6, '%s %s: %.2e' % (form, tdac, err))
+
     def test_quadrature_result_is_complex(self):
         """A quadrature NTF gives a complex loop, a lowpass one a real loop"""
         ABq, _ = ds.realizeQNTF_ct(self.qntf, 'FB', [1., 2.])
