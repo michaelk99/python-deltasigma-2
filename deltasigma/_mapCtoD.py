@@ -278,7 +278,7 @@ def _B2formula(Ac, t1, t2, B2):
     n = Ac.shape[0]
     tmp = np.eye(n) - expm(-Ac)
     if cond(tmp) < 1000000.0:
-        term = np.dot(((expm(-Ac*t1) - expm(-Ac*t2))*inv(tmp)), B2)
+        term = np.dot(np.dot(expm(-Ac*t1) - expm(-Ac*t2), inv(tmp)), B2)
         return term
     # Numerical trouble. Perturb slightly and check the result
     ntry = 0
