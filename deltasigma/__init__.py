@@ -724,6 +724,8 @@ In addition to those, the following are available specifically for quadrature mo
 ------------------------------  ---------------------------------------------------------------------------------------
 :func:`realizeQNTF`             Convert a quadrature NTF into an ABCD matrix.
 ------------------------------  ---------------------------------------------------------------------------------------
+:func:`realizeQNTF_ct`          Realize a quadrature NTF with a continuous-time loop filter.
+------------------------------  ---------------------------------------------------------------------------------------
 :func:`simulateQDSM`            Simulate a quadrature Delta-Sigma modulator.
 ------------------------------  ---------------------------------------------------------------------------------------
 :func:`simulateQSNR`            Determine the SNR for a quadrature delta-sigma modulator using simulations.
@@ -980,6 +982,7 @@ from ._pulse import pulse
 from ._realizeNTF import realizeNTF
 from ._realizeNTF_ct import realizeNTF_ct
 from ._realizeQNTF import realizeQNTF
+from ._realizeQNTF_ct import realizeQNTF_ct
 from ._rms import rms
 from ._rmsGain import rmsGain
 from ._scaleABCD import scaleABCD
