@@ -184,12 +184,8 @@ def mapCtoD(sys_c, t=(0, 1), f0=0.):
             else:
                 extraStateNeeded = 0
             nt = n + n1 + n2
-            if n2 > 0:
-                if t2 == 1:
-                    Ap[:n, nt - n2:nt] = Ap[:n, nt - n2:nt] + np.tile(B2, (1, n2))
-                else:
-                    Ap[:n, nt - n2:nt - 1] = Ap[:n, nt - n2:nt - 1] + np.tile(B2, (1, n2 - 1))
-                    Ap[:n, (nt-1)] = Ap[:n, (nt-1)] + _B2formula(Ac, 0, t2, B2)
+            if n2 > 0 and t2 != 1:
+                Ap[:n, nt - 1] = Ap[:n, nt - 1] + _B2formula(Ac, 0, t2, B2)
             if n2 > 0: # pulse extends to the next period
                 Btmp = _B2formula(Ac, t1, 1, B2)
             else: # pulse ends in this period
