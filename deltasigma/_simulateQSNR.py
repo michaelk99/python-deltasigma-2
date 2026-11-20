@@ -83,8 +83,8 @@ def simulateQSNR(ntf,
         amp = np.concatenate((np.arange(-120, -20+1, 10),
                               np.atleast_1d(-15),
                               np.arange(-10, 1)))
-        if f is None:
-            f = f0 + 1./(4*R)
+    if f is None:
+        f = f0 + 1./(4*R)
     if np.abs(f - f0) > 1./(2 * R):
         warn('The input tone is out-of-band.')
     N = 2**k

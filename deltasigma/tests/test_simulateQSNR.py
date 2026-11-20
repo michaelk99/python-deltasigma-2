@@ -35,7 +35,7 @@ class TestSimulateQSNR(unittest.TestCase):
 
 
     def test_simulateQSNR(self):
-        """Test function for simulateSNR() 4/4"""
+        """Test function for simulateQSNR() 1/2"""
         order = 4
         osr = 32
         M = 8
@@ -54,3 +54,16 @@ class TestSimulateQSNR(unittest.TestCase):
         a, b = ds.simulateQSNR(ABCD, osr, None, f0, nlev);
         assert np.allclose(a[6:], self.SNR_ref, atol=6, rtol=1e-3)
         assert np.allclose(b[5:], self.AMP_ref, atol=1)
+
+    def test_simulateQSNR_2(self):
+        """Test function for simulateQSNR() 2/2"""
+        # With amp given and f left out, the tone still defaults to
+        # f0 + 1/(4*R), as in simulateQSNR.m. Reference from MATLAB R2024b:
+        #   simulateQSNR(ABCD, 32, [-20 -10 -6], 1/16, 9)
+        ntf0 = ds.synthesizeQNTF(4, 32, 1. / 16, -50, -10)
+        ABCD = ds.realizeQNTF(ntf0, 'PFB', True)
+        snr, amp = ds.simulateQSNR(ABCD, 32, np.array([-20., -10., -6.]),
+                                   1. / 16, 9)
+        ref = np.array([65.671023481968433, 74.598851825779406, 78.743960059290671])
+        self.assertTrue(np.allclose(np.ravel(snr), ref, atol=1e-6))
+
