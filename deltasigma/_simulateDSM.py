@@ -42,31 +42,30 @@ warned = False
 # please report any bug (or patches!) on
 # https://github.com/ggventurini/python-deltasigma/issues
 
+# Built at install by setup.py. pyximport is the fallback for a source tree.
 try:
-    """
-    if 'nt' in os.name:
-        # if somebody actually goes through the trouble of compiling
-        # it on Windows, we'll make available a patch to re-enable it.
-        # In most cases now, users only get error messages from BLAS
-        # not being available.
-        raise ImportError('CBLAS extension disabled on Windows')
-    """
-    import pyximport
-    pyximport.install(setup_args=setup_args, language_level=3)
     from ._simulateDSM_cblas import simulateDSM as _simulateDSM_cblas
-except ImportError as e:
-    if _debug:
-        print(str(e))
-    _simulateDSM_cblas = None
+except ImportError:
+    try:
+        import pyximport
+        pyximport.install(setup_args=setup_args, language_level=3)
+        from ._simulateDSM_cblas import simulateDSM as _simulateDSM_cblas
+    except ImportError as e:
+        if _debug:
+            print(str(e))
+        _simulateDSM_cblas = None
 
 try:
-    import pyximport
-    pyximport.install(setup_args=setup_args, inplace=True, language_level=3)
     from ._simulateDSM_scipy_blas import simulateDSM as _simulateDSM_scipy_blas
-except ImportError as e:
-    if _debug:
-        print(str(e))
-    _simulateDSM_scipy_blas = None
+except ImportError:
+    try:
+        import pyximport
+        pyximport.install(setup_args=setup_args, inplace=True, language_level=3)
+        from ._simulateDSM_scipy_blas import simulateDSM as _simulateDSM_scipy_blas
+    except ImportError as e:
+        if _debug:
+            print(str(e))
+        _simulateDSM_scipy_blas = None
 
 # fall back to CPython
 
@@ -203,7 +202,10 @@ def simulateDSM(u, arg2, nlev=2, x0=0.):
     Click on "Source" above to see the source code.
     """
     global warned
-    if _simulateDSM_cblas or _simulateDSM_scipy_blas:
+    # The compiled backends are real only and would drop an imaginary part.
+    cplx = np.iscomplexobj(u) or np.iscomplexobj(x0) or \
+        (isinstance(arg2, np.ndarray) and np.iscomplexobj(arg2))
+    if (_simulateDSM_cblas or _simulateDSM_scipy_blas) and not cplx:
         if not _is_zpk(arg2) and not isinstance(arg2, np.ndarray):
             arg2 = _get_zpk(arg2)
         if _simulateDSM_cblas:
@@ -212,7 +214,7 @@ def simulateDSM(u, arg2, nlev=2, x0=0.):
         return _simulateDSM_scipy_blas(u, arg2, nlev, x0, store_xn=True,
                                        store_xmax=True, store_y=True)
     else:
-        if not warned:
+        if not warned and not cplx:
             warn('Using a slow implementation of simulateDSM\n' +
                  'Refer to the docs for how to switch to a fast one')
             warned = True

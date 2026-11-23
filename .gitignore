@@ -54,3 +54,6 @@ nosetests.xml
 ehthumbs.db
 Icon?
 Thumbs.db
+
+# Cython output of setup.py
+deltasigma/_simulateDSM_*.c

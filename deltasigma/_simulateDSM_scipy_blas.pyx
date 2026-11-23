@@ -32,24 +32,15 @@ Fast simulator for a generic delta sigma modulator using scipy blas
 ===================================================================
 """
 
-from cpython cimport PyCObject_AsVoidPtr
 import numpy as np
 cimport numpy as np
 np.import_array()
 import scipy as sp
 __import__('scipy.signal')
-__import__('scipy.linalg')
 from libc.math cimport floor, fabs
-
-ctypedef void (*dgemv_ptr) (char *trans, int *m, int *n,\
-    double *alpha, double *a, int *lda, double *x, int *incx,\
-    double *beta,  double *y, int *incy)
-ctypedef void (*dcopy_ptr) (int *N, double *x, int *incx,\
-    double *y, int*incy)
-cdef dgemv_ptr dgemv=<dgemv_ptr>PyCObject_AsVoidPtr(\
-    sp.linalg.blas.dgemv._cpointer)
-cdef dcopy_ptr dcopy=<dcopy_ptr>PyCObject_AsVoidPtr(\
-    sp.linalg.blas.dcopy._cpointer)
+# Fortran BLAS through SciPy's Cython interface. The old PyCObject pointer
+# route is Python 2 API and no longer compiles.
+from scipy.linalg.cython_blas cimport dgemv, dcopy
 
 include '_simulateDSM_helper.pxi'
 
@@ -59,7 +50,7 @@ def simulateDSM(np.ndarray u, arg2, nlev=2, x0=0,
     # Make sure that nlev is a 1D int array
     cdef np.ndarray c_nlev
     try:
-        c_nlev = np.asarray(nlev, dtype=np.int)
+        c_nlev = np.asarray(nlev, dtype=np.intc)  # intdata() reads C int
         if c_nlev.ndim > 1:
             raise TypeError()
         c_nlev=c_nlev.reshape(-1)
@@ -180,15 +171,16 @@ def simulateDSM(np.ndarray u, arg2, nlev=2, x0=0,
 
     cdef int i
     cdef int one=1
+    cdef char trans = b'T'
     cdef double onedot = 1.0
     cdef double zerodot = 0.0
     for i in xrange(N):
         # Compute y0 = np.dot(C, c_x0) + np.dot(D1, u[:, i])
-        dgemv('T', &order, &nq,\
+        dgemv(&trans, &order, &nq,\
             &onedot, dbldata(C), &order, \
             dbldata(c_x0), &one, \
             &zerodot, dbldata(y0), &one)
-        dgemv('T', &nu, &nq,\
+        dgemv(&trans, &nu, &nq,\
             &onedot, dbldata(D1), &nu, \
             dbldata(c_u)+i, &N, \
             &onedot, dbldata(y0), &one)
@@ -201,15 +193,15 @@ def simulateDSM(np.ndarray u, arg2, nlev=2, x0=0,
             dbldata(v)+i, N)
         # Compute c_x0 = np.dot(A, c_x0) +
         #   np.dot(B, np.vstack((u[:, i], v[:, i])))
-        dgemv('T', &order, &order,\
+        dgemv(&trans, &order, &order,\
             &onedot, dbldata(A), &order, \
             dbldata(c_x0), &one,\
             &zerodot, dbldata(c_x0_temp), &one)
-        dgemv('T', &nu, &order,\
+        dgemv(&trans, &nu, &order,\
             &onedot, dbldata(B1), &nu, \
             dbldata(c_u)+i, &N, \
             &onedot, dbldata(c_x0_temp), &one)
-        dgemv('T', &nq, &order,\
+        dgemv(&trans, &nq, &order,\
             &onedot, dbldata(B2), &nq, \
             dbldata(v)+i, &N, \
             &onedot, dbldata(c_x0_temp), &one)

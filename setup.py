@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 
 import os
-from setuptools import setup, find_packages
+from setuptools import Extension, setup, find_packages
 __version__ = "0.2.6"
 
 def read(fname):
@@ -11,8 +11,26 @@ def read(fname):
     except IOError:
         return ""
 
+# The simulateDSM backends, built at install. optional=True turns a failed C
+# build (no cblas.h or libcblas) into a warning, simulateDSM then falls back.
+try:
+    import numpy
+    from Cython.Build import cythonize
+    ext_modules = cythonize([
+        Extension('deltasigma._simulateDSM_scipy_blas',
+                  ['deltasigma/_simulateDSM_scipy_blas.pyx'],
+                  include_dirs=[numpy.get_include()], optional=True),
+        Extension('deltasigma._simulateDSM_cblas',
+                  ['deltasigma/_simulateDSM_cblas.pyx'],
+                  include_dirs=[numpy.get_include()], libraries=['cblas'],
+                  optional=True),
+    ], language_level=3)
+except ImportError:
+    ext_modules = []
+
 setup(
     name='deltasigma',
+    ext_modules=ext_modules,
     version=__version__,
     packages=find_packages(exclude=['beta']),
     package_data={
