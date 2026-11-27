@@ -2,6 +2,57 @@ python-deltasigma
 =================
 
 ## Notes
+
+This fork is maintained by **Michael Köfinger** as the base for ctdelsig, a continuous-time delta sigma simulation package built on top of it.
+
+Lineage:
+
+- forked from **Hanspeter Schmid**'s [hanspi42/python-deltasigma](https://github.com/hanspi42/python-deltasigma), which kept the toolbox running on numpy 2,
+- which bases on the updates by **Yuki Fukuda** (`Y-F-Acoustics/python-deltasigma`, 352 commits, version 0.2.7). Yuki Fukuda has since deleted their account, so that repository is gone,
+- which forked the original [ggventurini/python-deltasigma](https://github.com/ggventurini/python-deltasigma) by **Giuseppe Venturini**, no longer maintained.
+
+## Changes in this fork
+
+Where MATLAB has a counterpart, the fixes are pinned to MATLAB R2024b with the delta sigma toolbox 2020.0, the version shipped under `delsig/`. Each fix has a test that fails without it.
+
+### New function
+
+- `realizeQNTF_ct(ntf, form='FB', tdac=(0, 1), ordering=None, ABCDc=None, method='LOOP')`: realizes a quadrature NTF with a continuous-time loop filter. The toolbox has `realizeQNTF` (discrete time) and `realizeNTF_ct` (real NTF only) but nothing for this case. It takes `realizeNTF_ct`'s arguments and supports `'FB'` and `'FF'`, single and multi-timing DACs, and methods `'LOOP'` and `'NTF'`. Each NTF zero becomes one complex integrator with its pole at s = log(z). A lowpass NTF gives `realizeNTF_ct`'s result exactly. MATLAB has no counterpart, so the tests are behavioural: the sampled loop response matches the target to 1e-7 against an independent Runge-Kutta reference, and the loop maps back to its NTF through `mapCtoD`.
+
+### Fixes
+
+- `realizeNTF_ct` `'FF'` with excess loop delay raised a `ValueError` on numpy 2. It now matches MATLAB to 1.1e-13.
+- `realizeNTF_ct` `'FB'` raised a `ValueError` whenever the DAC timing needs two or more direct terms, for example `[2 3]` or a fractional delay above 1. MATLAB 2020.0 itself returns the two direct columns at `[2 3]` in reverse order, so the test checks the sampled loop response instead.
+- `mapCtoD` used a scalar `and` where `mapCtoD.m` has an elementwise `&`, so it raised as soon as a design had more than one DAC timing.
+- `mapCtoD` formed an elementwise product in `_B2formula` where `mapCtoD.m` has a matrix product. Delayed DAC columns of leaky and complex integrators came out wrong. Pure integrator chains were not affected.
+- `mapCtoD` with a direct DAC on a late pulse, for example `[1 2]`, tiled the B column into every extra state, or raised a broadcast error. It now follows `mapCtoD.m`.
+- `realizeQNTF` `'PFF'` reversed C, so it realized a different modulator: the NTF was 16.7 dB off on an order 4 example. Now 0.0000 dB.
+- `calculateTF` passed a format argument where `warnings.warn` expects a category, so its delay-free loop warning raised a `TypeError` instead.
+- `simulateQSNR` set its default tone frequency only when the amplitudes were defaulted too, so amplitudes without a frequency raised a `TypeError`.
+- `peakSNR` ports `peakSNR.m` of delsig 2020.0 instead of an older fit of `a*x + b/(x - c)` to the top of the curve. It drops infinite points and SNR below 3 dB, draws a slope 1 line through the median of `snr - amp`, drops points more than 6 dB from it and repeats until none are dropped. The largest remaining amplitude is the peak, and the peak SNR is read off the line there. On the quadrature PFB example it now gives MATLAB's 84.97 dB at 0 dBFS, the old fit gave 84.61 dB at -0.26 dBFS. It returns floats, not 1x1 arrays.
+- `np.is_scalar` (never existed) replaced by `np.isscalar` in `_is_A_B_C_D`.
+- Tests: `np.float_`, removed in numpy 2.0, replaced by `np.float64`.
+
+### simulateDSM speed
+
+Both Cython backends of `simulateDSM` failed to load, so every simulation ran the pure Python loop at about 8e4 samples/s. `setup.py` now builds them at install: `_simulateDSM_scipy_blas` takes `dgemv` and `dcopy` from `scipy.linalg.cython_blas`, and `_simulateDSM_cblas` links libcblas. The extensions are optional, so a failed C build only warns and `simulateDSM` falls back to Python. Measured 5e6 to 8e6 samples/s, with bits identical to the Python loop on 1-bit, 9-level and two-quantizer loops. This also fixes the second quantizer of the CBLAS backend, which read `nlev` with the wrong integer width. Complex inputs stay on the Python path, since the compiled backends are real only.
+
+### Install
+
+From a checkout:
+
+    pip install .
+
+This pulls current numpy, scipy and matplotlib and needs a C compiler for the backends. Tested with Python 3.11, numpy 2.4.6, scipy 1.17.1 and matplotlib 3.11.2. `pip install deltasigma` still installs the original 0.2 from PyPI, without these changes. `requirements.txt` is the old upstream pin and is not used by `setup.py`.
+
+### Test status
+
+`pytest --pyargs deltasigma`: 251 passed, 2 failed. Both failures are inherited from upstream and come from newer numpy and matplotlib: `test_bquantize` and `test_changeFig`.
+
+## Notes from Hanspeter Schmid's fork
+
+Kept as written there, with updates where this fork changed the facts.
+
 This forked repository is maintained by **Hanspeter Schmid** and bases on updates
 done by **Yuki Fukuda**.
 
@@ -14,12 +65,12 @@ The purpose of this repository is, for now, simply to keep the toolbox running
 with newer versions of numpy.  The following has been done:
 
 - New example file `dsdemo_idletones.ipynb`,
-- BLAS support disabled; C code can presently not be run anymore,
+- BLAS support disabled; C code can presently not be run anymore. **Update:** this fork builds the `simulateDSM` backends at install again, see above.
 - removed step2 from scipy (not supported anymore); replaced by the faster step,
 - Many small changes to correct re-named functions in numpy,
 - Some changes to improve the python code.
 
-`pip install` does not work anymore.
+`pip install` does not work anymore. **Update:** `pip install .` works again in this fork, see Install above.
 
 --- Original README.md ---
 
