@@ -796,7 +796,7 @@ their evaluation and filtering.
 ------------------------------  ---------------------------------------------------------------------------------------
 :func:`nabsH`                   Compute the negative of the absolute value of H.
 ------------------------------  ---------------------------------------------------------------------------------------
-:func:`peakSNR`                 Find the SNR peak by fitting the SNR curve.
+:func:`peakSNR`                 Find the SNR peak with a slope 1 line through the SNR curve.
 ------------------------------  ---------------------------------------------------------------------------------------
 :func:`sinc_decimate`           Decimate a vector by a sinc filter of given order and length.
 ------------------------------  ---------------------------------------------------------------------------------------

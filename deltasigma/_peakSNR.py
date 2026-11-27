@@ -24,7 +24,7 @@ import numpy as np
 def peakSNR(snr, amp):
     """Find the SNR peak by fitting a straight line to the SNR curve.
 
-    A line of slope 1 (0 dB of SNR per dB of input) is fitted to the SNR
+    A line of slope 1 (1 dB of SNR per dB of input) is fitted to the SNR
     curve with the median of ``snr - amp``. Points further than 6 dB from the
     line are dropped and the fit is repeated until none are. The peak is the
     largest remaining amplitude and the line's value there. This is
