@@ -13,6 +13,7 @@ def read(fname):
 
 # The simulateDSM backends, built at install. optional=True turns a failed C
 # build (no cblas.h or libcblas) into a warning, simulateDSM then falls back.
+# cythonize drops optional, so it is set again on what cythonize returns.
 try:
     import numpy
     from Cython.Build import cythonize
@@ -25,6 +26,8 @@ try:
                   include_dirs=[numpy.get_include()], libraries=['cblas'],
                   optional=True),
     ], language_level=3)
+    for ext in ext_modules:
+        ext.optional = True
 except ImportError:
     ext_modules = []
 
