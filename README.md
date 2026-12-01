@@ -3,7 +3,7 @@ python-deltasigma
 
 ## Notes
 
-This fork is maintained by **Michael Köfinger** as the base for ctdelsig, a continuous-time delta sigma simulation package built on top of it.
+This fork is maintained by **Michael Köfinger** as the base for xtdelsig, an extension for continuous-time and discrete-time delta-sigma design built on top of it.
 
 Lineage:
 
